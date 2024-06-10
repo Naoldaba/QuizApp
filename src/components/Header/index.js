@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { Menu, Button } from 'semantic-ui-react';
 
+import { useTheme } from '../../contexts/ThemeContext';
+
 const Header = () => {
+  const { isDark, toggleTheme } = useTheme();
   const [promptEvent, setPromptEvent] = useState(null);
   const [appAccepted, setAppAccepted] = useState(false);
 
@@ -33,17 +36,31 @@ const Header = () => {
       <Menu.Item header>
         <h1>QuizApp</h1>
       </Menu.Item>
-      {promptEvent && !isAppInstalled && (
-        <Menu.Item position="right">
+      <Menu.Menu position="right">
+        {promptEvent && !isAppInstalled && (
+          <Menu.Item>
+            <Button
+              color="teal"
+              icon="download"
+              labelPosition="left"
+              content="Install App"
+              onClick={installApp}
+            />
+          </Menu.Item>
+        )}
+        <Menu.Item>
           <Button
-            color="teal"
-            icon="download"
-            labelPosition="left"
-            content="Install App"
-            onClick={installApp}
+            basic
+            inverted
+            icon={isDark ? 'sun' : 'moon'}
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={
+              isDark ? 'Switch to light mode' : 'Switch to dark mode'
+            }
+            onClick={toggleTheme}
           />
         </Menu.Item>
-      )}
+      </Menu.Menu>
     </Menu>
   );
 };

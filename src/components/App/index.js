@@ -5,25 +5,34 @@ import Loader from '../Loader';
 import Main from '../Main';
 import Quiz from '../Quiz';
 import Result from '../Result';
+import History from '../History';
 
-import { shuffle } from '../../utils';
+import {
+  shuffle,
+  calculateScore,
+  calculateGrade,
+  saveQuizResult,
+} from '../../utils';
 
 const App = () => {
   const [loading, setLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState(null);
   const [data, setData] = useState(null);
   const [countdownTime, setCountdownTime] = useState(null);
+  const [quizConfig, setQuizConfig] = useState(null);
   const [isQuizStarted, setIsQuizStarted] = useState(false);
   const [isQuizCompleted, setIsQuizCompleted] = useState(false);
+  const [isViewingHistory, setIsViewingHistory] = useState(false);
   const [resultData, setResultData] = useState(null);
 
-  const startQuiz = (data, countdownTime) => {
+  const startQuiz = (data, countdownTime, config = null) => {
     setLoading(true);
     setLoadingMessage({
       title: 'Loading your quiz...',
       message: "It won't be long!",
     });
     setCountdownTime(countdownTime);
+    setQuizConfig(config);
 
     setTimeout(() => {
       setData(data);
@@ -39,6 +48,22 @@ const App = () => {
       message: 'Just a moment!',
     });
 
+    const score = calculateScore(
+      resultData.totalQuestions,
+      resultData.correctAnswers
+    );
+    const { grade } = calculateGrade(score) || {};
+
+    saveQuizResult({
+      totalQuestions: resultData.totalQuestions,
+      correctAnswers: resultData.correctAnswers,
+      score,
+      grade,
+      timeTaken: resultData.timeTaken,
+      category: quizConfig && quizConfig.category,
+      difficulty: quizConfig && quizConfig.difficulty,
+    });
+
     setTimeout(() => {
       setIsQuizStarted(false);
       setIsQuizCompleted(true);
@@ -46,6 +71,10 @@ const App = () => {
       setLoading(false);
     }, 2000);
   };
+
+  const viewHistory = () => setIsViewingHistory(true);
+
+  const goHome = () => setIsViewingHistory(false);
 
   const replayQuiz = () => {
     setLoading(true);
@@ -89,9 +118,16 @@ const App = () => {
   return (
     <Layout>
       {loading && <Loader {...loadingMessage} />}
-      {!loading && !isQuizStarted && !isQuizCompleted && (
-        <Main startQuiz={startQuiz} />
-      )}
+      {!loading &&
+        !isQuizStarted &&
+        !isQuizCompleted &&
+        !isViewingHistory && (
+          <Main startQuiz={startQuiz} viewHistory={viewHistory} />
+        )}
+      {!loading &&
+        !isQuizStarted &&
+        !isQuizCompleted &&
+        isViewingHistory && <History goHome={goHome} />}
       {!loading && isQuizStarted && (
         <Quiz data={data} countdownTime={countdownTime} endQuiz={endQuiz} />
       )}

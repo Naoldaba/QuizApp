@@ -23,7 +23,7 @@ import { shuffle } from '../../utils';
 
 import Offline from '../Offline';
 
-const Main = ({ startQuiz }) => {
+const Main = ({ startQuiz, viewHistory }) => {
   const [category, setCategory] = useState('0');
   const [numOfQuestions, setNumOfQuestions] = useState(5);
   const [difficulty, setDifficulty] = useState('easy');
@@ -92,9 +92,21 @@ const Main = ({ startQuiz }) => {
           });
 
           setProcessing(false);
+
+          const selectedCategory = CATEGORIES.find(c => c.value === category);
+          const selectedDifficulty = DIFFICULTY.find(
+            d => d.value === difficulty
+          );
+
           startQuiz(
             results,
-            countdownTime.hours + countdownTime.minutes + countdownTime.seconds
+            countdownTime.hours + countdownTime.minutes + countdownTime.seconds,
+            {
+              category: selectedCategory ? selectedCategory.text : 'Any Category',
+              difficulty: selectedDifficulty
+                ? selectedDifficulty.text
+                : 'Any Difficulty',
+            }
           );
         }, 1000)
       )
@@ -228,6 +240,15 @@ const Main = ({ startQuiz }) => {
                   onClick={fetchData}
                   disabled={!allFieldsSelected || processing}
                 />
+                <Button
+                  size="big"
+                  icon="history"
+                  labelPosition="left"
+                  content="View History"
+                  onClick={viewHistory}
+                  disabled={processing}
+                  style={{ marginTop: 8 }}
+                />
               </Item.Extra>
             </Item.Content>
           </Item>
@@ -240,6 +261,7 @@ const Main = ({ startQuiz }) => {
 
 Main.propTypes = {
   startQuiz: PropTypes.func.isRequired,
+  viewHistory: PropTypes.func.isRequired,
 };
 
 export default Main;
