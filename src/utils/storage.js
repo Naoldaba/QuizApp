@@ -121,9 +121,11 @@ export const getHistoryStats = (history = getQuizHistory()) => {
   };
 };
 
-export default {
+const storage = {
   getQuizHistory,
   saveQuizResult,
   clearQuizHistory,
   getHistoryStats,
 };
+
+export default storage;
